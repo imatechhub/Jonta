@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHANTOM | Naked Identity Virtualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #000; color: #fff; font-family: 'Inter', sans-serif; }
+        .glass-ui { background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px); }
+        .glow-btn { box-shadow: 0 0 20px rgba(14, 165, 233, 0.3); }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="container" class="w-full max-w-lg p-10 glass-ui rounded-[3rem] shadow-2xl">
+        <div id="creator-mode">
+            <h1 class="text-3xl font-black italic tracking-tighter mb-1">PHANTOM <span class="text-sky-500">DNS</span></h1>
+            <p class="text-[9px] uppercase tracking-[0.4em] text-zinc-600 mb-10 font-bold">Naked Identity Generator</p>
+
+            <div class="space-y-6">
+                <div>
+                    <label class="text-[10px] uppercase text-zinc-500 font-bold ml-1">Destination URL</label>
+                    <input type="url" id="target" placeholder="https://imatechhub.github.io" class="w-full bg-black/50 border border-zinc-900 p-5 rounded-2xl outline-none focus:border-sky-500 transition-all">
+                </div>
+
+                <div>
+                    <label class="text-[10px] uppercase text-zinc-500 font-bold ml-1">Fake Domain Mask</label>
+                    <input type="text" id="custom" placeholder="jalingo.com" class="w-full bg-black/50 border border-zinc-900 p-5 rounded-2xl outline-none text-sky-400 font-bold">
+                </div>
+
+                <div class="flex gap-4">
+                    <input type="number" id="h" placeholder="HRS" class="w-1/2 bg-zinc-950 border border-zinc-900 p-4 rounded-xl text-center outline-none">
+                    <input type="number" id="m" placeholder="MINS" class="w-1/2 bg-zinc-950 border border-zinc-900 p-4 rounded-xl text-center outline-none">
+                </div>
+
+                <button onclick="ignite()" id="btn" class="w-full bg-white text-black font-black py-5 rounded-2xl uppercase text-xs tracking-widest hover:bg-sky-500 hover:text-white transition-all glow-btn">
+                    Deploy Identity
+                </button>
+            </div>
+        </div>
+
+        <div id="ready-mode" class="hidden text-center">
+            <div class="w-10 h-1 bg-sky-500 mx-auto mb-10 rounded-full"></div>
+            <h2 id="finalId" class="text-5xl font-black italic uppercase mb-12 tracking-tighter text-white"></h2>
+            <button onclick="copyLink()" id="copyBtn" class="w-full bg-sky-600 text-white font-black py-6 rounded-2xl uppercase text-xs tracking-widest shadow-lg">Copy Naked Link</button>
+            <button onclick="location.reload()" class="mt-8 text-[9px] text-zinc-700 hover:text-zinc-300 uppercase underline">New Deployment</button>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const API = "https://script.google.com/macros/s/AKfycbxTMD67ktdBHlTkzvop4mOAKOzNMAn62--DSTpT3N01SkagD8Rleg3lZ9YIy2sSoYjCEw/exec"; 
+        const CURRENT_LOC = window.location.origin + window.location.pathname;
+
+        // --- AUTOMATIC RESOLUTION ---
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('host')) {
+            document.getElementById('container').innerHTML = "<div class='text-center py-20'><p class='animate-pulse text-zinc-800 text-xs uppercase tracking-[0.5em]'>Resolving Protocol...</p></div>";
+            fetch(`${API}?host=${urlParams.get('host')}`)
+                .then(r => r.text())
+                .then(html => {
+                    document.open();
+                    document.write(html);
+                    document.close();
+                });
+        }
+
+        // --- GENERATION LOGIC ---
+        function ignite() {
+            const url = document.getElementById('target').value;
+            const custom = document.getElementById('custom').value;
+            if(!url || !custom) return alert("Please fill all fields.");
+
+            const btn = document.getElementById('btn');
+            btn.innerText = "SPOOFING DNS...";
+            btn.disabled = true;
+
+            const callback = 'cb_' + Math.floor(Math.random() * 99999);
+            window[callback] = (res) => {
+                document.getElementById('creator-mode').classList.add('hidden');
+                document.getElementById('ready-mode').classList.remove('hidden');
+                document.getElementById('finalId').innerText = res.identity;
+                // This is the link that triggers the Protocol Mask
+                window.generatedLink = CURRENT_LOC + "?host=" + res.identity;
+            };
+
+            const s = document.createElement('script');
+            s.src = `${API}?url=${encodeURIComponent(url)}&custom=${encodeURIComponent(custom)}&h=${document.getElementById('h').value || 0}&m=${document.getElementById('m').value || 0}&callback=${callback}`;
+            document.body.appendChild(s);
+        }
+
+        function copyLink() {
+            navigator.clipboard.writeText(window.generatedLink);
+            document.getElementById('copyBtn').innerText = "PROTOCOL COPIED";
+            setTimeout(() => { document.getElementById('copyBtn').innerText = "Copy Naked Link"; }, 2000);
+        }
+    </script>
+</body>
+</html>
